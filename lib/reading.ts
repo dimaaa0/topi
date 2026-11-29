@@ -4,29 +4,29 @@ export const MIN_TASK = 1;
 export const MAX_TASK = 50;
 
 // [от, до, тип задания в БД]. Подгони под свою нарезку заданий.
-export const READING_RANGES: ReadonlyArray<readonly [number, number, number]> = [
-  [1, 2, 1],
-  [3, 4, 2],
-  [5, 8, 3],
-  [9, 9, 4],
-  [10, 10, 5],
-  [11, 12, 6],
+export const READING_RANGES: ReadonlyArray<readonly [number, number, number]> =
+  [
+    [1, 2, 1],
+    [3, 4, 2],
+    [5, 8, 3],
+    [9, 9, 4],
+    [10, 10, 5],
+    [11, 12, 6],
 
-  
-  [13, 15, 5],
-  [16, 18, 6],
-  [19, 20, 7],
-  [21, 24, 8],
-  [25, 27, 9],
-  [28, 31, 10],
-  [32, 34, 11],
-  [35, 38, 12],
-  [39, 41, 13],
-  [42, 43, 14],
-  [44, 45, 15],
-  [46, 47, 16],
-  [48, 50, 17],
-];
+    [13, 15, 67],
+    [16, 18, 67],
+    [19, 20, 67],
+    [21, 24, 67],
+    [25, 27, 67],
+    [28, 31, 67],
+    [32, 34, 67],
+    [35, 38, 67],
+    [39, 41, 67],
+    [42, 43, 67],
+    [44, 45, 67],
+    [46, 47, 67],
+    [48, 50, 67],
+  ];
 
 // Сколько заданий каждого типа нужно для полного мока
 export const READING_TYPES = READING_RANGES.map(([from, to, type]) => ({
@@ -72,7 +72,11 @@ export type SavedReadingSession = {
 export const STORAGE_KEY = "topi_reading_session_v1";
 
 export function getTaskType(t: TaskSnapshot): number {
-  return (t.content as ReadingContent | null)?.question_number ?? t.questionNumber ?? 0;
+  return (
+    (t.content as ReadingContent | null)?.question_number ??
+    t.questionNumber ??
+    0
+  );
 }
 
 export function toSnapshot(t: TaskSnapshot): TaskSnapshot {
@@ -89,7 +93,7 @@ export function toSnapshot(t: TaskSnapshot): TaskSnapshot {
 export function pickTask(
   tasks: Reading[],
   slot: number,
-  answers: Record<number, SlotState>
+  answers: Record<number, SlotState>,
 ): TaskSnapshot | undefined {
   const type = getTargetQuestionType(slot);
   const matching = tasks.filter((t) => getTaskType(t) === type);
@@ -102,11 +106,11 @@ function isValidSlot(v: unknown): v is SlotState {
   const s = v as SlotState;
   return Boolean(
     s &&
-      typeof s === "object" &&
-      s.task &&
-      typeof s.task.id === "string" &&
-      typeof s.userAnswer === "string" &&
-      typeof s.isRevealed === "boolean"
+    typeof s === "object" &&
+    s.task &&
+    typeof s.task.id === "string" &&
+    typeof s.userAnswer === "string" &&
+    typeof s.isRevealed === "boolean",
   );
 }
 
@@ -129,15 +133,23 @@ export function restoreSession(raw: string, tasks: Reading[]) {
   const answers: Record<number, SlotState> = {};
   for (const [key, value] of Object.entries(saved.answers ?? {})) {
     const slot = Number(key);
-    if (slot >= start && slot <= end && isValidSlot(value)) answers[slot] = value;
+    if (slot >= start && slot <= end && isValidSlot(value))
+      answers[slot] = value;
   }
 
-  const active = Math.min(Math.max(Number(saved.activeTask) || start, start), end);
+  const active = Math.min(
+    Math.max(Number(saved.activeTask) || start, start),
+    end,
+  );
   const current = answers[active];
 
-  if (!current || (!current.isRevealed && !tasks.some((t) => t.id === current.task.id))) {
+  if (
+    !current ||
+    (!current.isRevealed && !tasks.some((t) => t.id === current.task.id))
+  ) {
     const fresh = pickTask(tasks, active, answers);
-    if (fresh) answers[active] = { task: fresh, userAnswer: "", isRevealed: false };
+    if (fresh)
+      answers[active] = { task: fresh, userAnswer: "", isRevealed: false };
     else delete answers[active];
   }
 
