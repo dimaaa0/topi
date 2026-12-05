@@ -5,6 +5,7 @@ import { auth } from "@/auth";
 import { uploadImageToR2 } from "@/lib/r2";
 import { randomUUID } from "crypto";
 import { revalidatePath } from "next/cache";
+import { flattenReadingJson } from "@/lib/readingJson";
 
 async function assertAdmin() {
   const session = await auth();
@@ -33,47 +34,10 @@ export async function createReadingTask(formData: FormData) {
     throw new Error("Массив заданий пуст.");
   }
 
-  const tasks = entries.map((entry, index) => {
-    const prefix = entries.length > 1 ? `Задание #${index + 1}: ` : "";
-    if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
-      throw new Error(`${prefix}ожидался объект с данными задания.`);
-    }
-
-    const data = entry as Record<string, unknown>;
-    if (typeof data.question !== "string" || !data.question.trim()) {
-      throw new Error(`${prefix}в JSON нужно поле "question" (строка).`);
-    }
-
-    const questionNumber = Number(data.question_number);
-    if (!Number.isInteger(questionNumber) || questionNumber < 1) {
-      throw new Error(`${prefix}"question_number" должен быть целым числом от 1.`);
-    }
-
-    const passageIsValid =
-      typeof data.passage === "string"
-        ? Boolean(data.passage.trim())
-        : Array.isArray(data.passage) &&
-          data.passage.length > 0 &&
-          data.passage.every((line) => typeof line === "string") &&
-          data.passage.some((line) => line.trim());
-    if (!passageIsValid) {
-      throw new Error(`${prefix}"passage" должен быть непустой строкой или массивом строк.`);
-    }
-
-    if (!Array.isArray(data.options) || data.options.length < 2 || data.options.length > 4) {
-      throw new Error(`${prefix}"options" должен быть массивом из 2–4 вариантов.`);
-    }
-
-    const answer = Number(data.answer);
-    if (!Number.isInteger(answer) || answer < 1 || answer > data.options.length) {
-      throw new Error(`${prefix}"answer" должен быть номером правильного варианта (от 1).`);
-    }
-
-    return {
-      questionNumber,
-      content: { ...data, answer, question_number: questionNumber },
-    };
-  });
+  const tasks = flattenReadingJson(parsed).map((item) => ({
+    questionNumber: item.question_number,
+    content: item,
+  }));
 
   let imageUrl: string | null = null;
   if (imageFile && imageFile.size > 0) {

@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import imageCompression from "browser-image-compression";
 import { createReadingTask, deleteReadingTask } from "@/app/actions/createReading";
+import { flattenReadingJson } from "@/lib/readingJson";
 
 export type AdminReadingItem = {
     id: string;
@@ -29,84 +30,20 @@ export default function ReadingAdminPanel({
     const [ok, setOk] = useState("");
     const fileRef = useRef<HTMLInputElement>(null);
 
-    // Живая проверка JSON и извлечение данных
     const { jsonError, parsedData } = useMemo(() => {
         if (!json.trim()) return { jsonError: "", parsedData: null };
-
         try {
-            const raw = JSON.parse(json);
-            const items = Array.isArray(raw) ? raw : [raw];
-
-            if (items.length === 0) {
-                return { jsonError: "Массив заданий пуст", parsedData: null };
-            }
-
-            const validatedItems: ParsedReadingItem[] = [];
-
-            for (let i = 0; i < items.length; i++) {
-                const d = items[i];
-                const prefix = items.length > 1 ? `Задание #${i + 1}: ` : "";
-
-                if (!d || typeof d !== "object" || Array.isArray(d)) {
-                    return {
-                        jsonError: `${prefix}ожидался объект с данными вопроса`,
-                        parsedData: null,
-                    };
-                }
-
-                if (typeof d.question !== "string" || !d.question.trim()) {
-                    return {
-                        jsonError: `${prefix}нет поля "question"`,
-                        parsedData: null,
-                    };
-                }
-
-                const qNum = Number(d.question_number);
-                if (!Number.isInteger(qNum) || qNum < 1) {
-                    return {
-                        jsonError: `${prefix}"question_number": нужно целое число от 1`,
-                        parsedData: null,
-                    };
-                }
-
-                const passageText =
-                    Array.isArray(d.passage) && d.passage.every((line: string) => typeof line === "string")
-                        ? d.passage.join("\n")
-                        : d.passage;
-                if (typeof passageText !== "string" || !passageText.trim()) {
-                    return {
-                        jsonError: `${prefix}нет поля "passage"`,
-                        parsedData: null,
-                    };
-                }
-
-                if (!Array.isArray(d.options) || d.options.length < 2 || d.options.length > 4) {
-                    return {
-                        jsonError: `${prefix}"options": нужен массив из 2–4 элементов`,
-                        parsedData: null,
-                    };
-                }
-
-                const a = Number(d.answer);
-                if (!Number.isInteger(a) || a < 1 || a > d.options.length) {
-                    return {
-                        jsonError: `${prefix}"answer": номер правильного варианта (от 1)`,
-                        parsedData: null,
-                    };
-                }
-
-                validatedItems.push({
-                    question_number: qNum,
-                    passage: d.passage,
-                });
-            }
-
+            const flat = flattenReadingJson(JSON.parse(json));
+            const validatedItems: ParsedReadingItem[] = flat.map((d) => ({
+                question_number: d.question_number,
+                passage: d.passage,
+            }));
+            return { jsonError: "", parsedData: validatedItems };
+        } catch (e) {
             return {
-                jsonError: "",
-                parsedData: validatedItems,
+                jsonError: e instanceof SyntaxError ? "Невалидный JSON" : (e as Error).message,
+                parsedData: null,
             };
-        } catch {
-            return { jsonError: "Невалидный JSON", parsedData: null };
         }
     }, [json]);
 
