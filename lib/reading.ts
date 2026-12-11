@@ -13,7 +13,6 @@ export const READING_RANGES: ReadonlyArray<readonly [number, number, number]> =
     [10, 10, 5],
     [11, 12, 6],
     [13, 15, 7], 
-    // 13
     [16, 18, 8],
     [19, 20, 9],
     [21, 22, 10],
@@ -21,13 +20,12 @@ export const READING_RANGES: ReadonlyArray<readonly [number, number, number]> =
     [25, 27, 12],
     [28, 31, 13],
     [32, 34, 14],
-    
-    [35, 38, 67],
-    [39, 41, 67],
-    [42, 43, 67],
-    [44, 45, 67],
-    [46, 47, 67],
-    [48, 50, 67],
+    [35, 38, 15],
+    [39, 41, 16],
+    [42, 43, 17],
+    [44, 45, 18],
+    [46, 47, 19],
+    [48, 50, 20],
   ];
 
 // Сколько заданий каждого типа нужно для полного мока
@@ -74,11 +72,7 @@ export type SavedReadingSession = {
 export const STORAGE_KEY = "topi_reading_session_v1";
 
 export function getTaskType(t: TaskSnapshot): number {
-  return (
-    (t.content as ReadingContent | null)?.question_number ??
-    t.questionNumber ??
-    0
-  );
+  return t.questionNumber ?? (t.content as ReadingContent | null)?.question_number ?? 0;
 }
 
 export function toSnapshot(t: TaskSnapshot): TaskSnapshot {
@@ -133,11 +127,22 @@ export function restoreSession(raw: string, tasks: Reading[]) {
   }
 
   const answers: Record<number, SlotState> = {};
+  // for (const [key, value] of Object.entries(saved.answers ?? {})) {
+  //   const slot = Number(key);
+  //   if (slot >= start && slot <= end && isValidSlot(value))
+  //     answers[slot] = value;
+  // }
   for (const [key, value] of Object.entries(saved.answers ?? {})) {
-    const slot = Number(key);
-    if (slot >= start && slot <= end && isValidSlot(value))
-      answers[slot] = value;
+  const slot = Number(key);
+  if (
+    slot >= start && slot <= end &&
+    isValidSlot(value) &&
+    getTaskType(value.task) === getTargetQuestionType(slot) // защита от рассинхрона
+  ) {
+    answers[slot] = value;
   }
+}
+  
 
   const active = Math.min(
     Math.max(Number(saved.activeTask) || start, start),
