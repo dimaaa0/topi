@@ -29,6 +29,11 @@ async function ListeningContent() {
       questionNumber4: true,
       questionNumber5: true,
       questionNumber6: true,
+      questionNumber7: true,
+      questionNumber8: true,
+      questionNumber9: true,
+      questionNumber10: true,
+      questionNumber11: true
     },
   });
 
@@ -38,74 +43,128 @@ async function ListeningContent() {
   const lastNum4 = progress?.questionNumber4 ?? 0;
   const lastNum5 = progress?.questionNumber5 ?? 0;
   const lastNum6 = progress?.questionNumber6 ?? 0;
+  const lastNum7 = progress?.questionNumber7 ?? 0;
+  const lastNum8 = progress?.questionNumber8 ?? 0;
+  const lastNum9 = progress?.questionNumber9 ?? 0;
+  const lastNum10 = progress?.questionNumber10 ?? 0;
+  // const lastNum11 = progress?.questionNumber11 ?? 0;
 
-  const [q1Tasks, q2Tasks, q3Tasks, q4Tasks, q5Tasks, q6Tasks, totalListenings, completedCount] = await Promise.all([
-    // Получаем строго 2 непройденных задания с questionNumber: 1
-    prisma.listening.findMany({
-      where: {
-        questionNumber: 1,
-        number: { gt: lastNum1 },
-      },
-      orderBy: { number: "asc" },
-      take: 2,
-    }),
-    // Получаем строго 1 непройденное задание с questionNumber: 2
-    prisma.listening.findMany({
-      where: {
-        questionNumber: 2,
-        number: { gt: lastNum2 },
-      },
-      orderBy: { number: "asc" },
-      take: 1,
-    }),
-    prisma.listening.findMany({
-      where: {
-        questionNumber: 3,
-        number: { gt: lastNum3 },
-      },
-      orderBy: { number: "asc" },
-      take: 5,
-    }),
-    prisma.listening.findMany({
-      where: {
-        questionNumber: 4,
-        number: { gt: lastNum4 },
-      },
-      orderBy: { number: "asc" },
-      take: 4,
-    }),
-    prisma.listening.findMany({
-      where: {
-        questionNumber: 5,
-        number: { gt: lastNum5 },
-      },
-      orderBy: { number: "asc" },
-      take: 4,
-    }),
-    prisma.listening.findMany({
-      where: {
-        questionNumber: 6,
-        number: { gt: lastNum6 },
-      },
-      orderBy: { number: "asc" },
-      take: 4,
-    }),
-    prisma.listening.count({
-      where: { questionNumber: { in: [1, 2, 3, 4, 5, 6] } },
-    }),
-    prisma.listening.count({
-      where: {
-        OR: [
-          { questionNumber: 1, number: { lte: lastNum1 } },
-          { questionNumber: 2, number: { lte: lastNum2 } },
-          { questionNumber: 3, number: { lte: lastNum3 } },
-          { questionNumber: 4, number: { lte: lastNum4 } },
-          { questionNumber: 5, number: { lte: lastNum5 } },
-          { questionNumber: 6, number: { lte: lastNum6 } },
-        ],
-      },
-    }),
-  ]);
+  const [q1Tasks, q2Tasks,
+    q3Tasks, q4Tasks, q5Tasks, q6Tasks,
+    q7Tasks, q8Tasks, q9Tasks, q10Tasks,
+    // q11Tasks,
+    totalListenings, completedCount] = await Promise.all([
+      // Получаем строго 2 непройденных задания с questionNumber: 1
+      prisma.listening.findMany({
+        where: {
+          questionNumber: 1,
+          number: { gt: lastNum1 },
+        },
+        orderBy: { number: "asc" },
+        take: 2,
+      }),
+      // Получаем строго 1 непройденное задание с questionNumber: 2
+      prisma.listening.findMany({
+        where: {
+          questionNumber: 2,
+          number: { gt: lastNum2 },
+        },
+        orderBy: { number: "asc" },
+        take: 1,
+      }),
+      prisma.listening.findMany({
+        where: {
+          questionNumber: 3,
+          number: { gt: lastNum3 },
+        },
+        orderBy: { number: "asc" },
+        take: 5,
+      }),
+      prisma.listening.findMany({
+        where: {
+          questionNumber: 4,
+          number: { gt: lastNum4 },
+        },
+        orderBy: { number: "asc" },
+        take: 4,
+      }),
+      prisma.listening.findMany({
+        where: {
+          questionNumber: 5,
+          number: { gt: lastNum5 },
+        },
+        orderBy: { number: "asc" },
+        take: 4,
+      }),
+      prisma.listening.findMany({
+        where: {
+          questionNumber: 6,
+          number: { gt: lastNum6 },
+        },
+        orderBy: { number: "asc" },
+        take: 4,
+      }),
+      prisma.listening.findMany({
+        where: {
+          questionNumber: 7,
+          number: { gt: lastNum7 }
+        },
+        orderBy: { number: "asc" },
+        take: 2,
+      }),
+      prisma.listening.findMany({
+        where: {
+          questionNumber: 8,
+          number: { gt: lastNum8 }
+        },
+        orderBy: { number: "asc" },
+        take: 2,
+      }),
+      prisma.listening.findMany({
+        where: {
+          questionNumber: 9,
+          number: { gt: lastNum9 }
+        },
+        orderBy: { number: "asc" },
+        take: 2,
+      }),
+      prisma.listening.findMany({
+        where: {
+          questionNumber: 10,
+          number: { gt: lastNum10 }
+        },
+        orderBy: { number: "asc" },
+        take: 2,
+      }),
+      prisma.listening.findMany({
+        where: {
+          questionNumber: 11,
+          number: { gt: lastNum11 }
+        },
+        orderBy: { number: "asc" },
+        take: 2,
+      }),
+      prisma.listening.count({
+        where: { questionNumber: { in: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] } },
+      }),
+      prisma.listening.count({
+        where: {
+          OR: [
+            { questionNumber: 1, number: { lte: lastNum1 } },
+            { questionNumber: 2, number: { lte: lastNum2 } },
+            { questionNumber: 3, number: { lte: lastNum3 } },
+            { questionNumber: 4, number: { lte: lastNum4 } },
+            { questionNumber: 5, number: { lte: lastNum5 } },
+            { questionNumber: 6, number: { lte: lastNum6 } },
+            { questionNumber: 7, number: { lte: lastNum7 } },
+            { questionNumber: 8, number: { lte: lastNum8 } },
+            { questionNumber: 9, number: { lte: lastNum9 } },
+            { questionNumber: 10, number: { lte: lastNum10 } },
+            { questionNumber: 11, number: { lte: lastNum11 } },
+          ],
+        },
+      }),
+    ]);
 
   const nextListeningTasks =
     [...q1Tasks,
@@ -113,9 +172,13 @@ async function ListeningContent() {
     ...q3Tasks,
     ...q4Tasks,
     ...q5Tasks,
-    ...q6Tasks
-  ];
-  console.log(nextListeningTasks);
+    ...q6Tasks,
+    ...q7Tasks,
+    ...q8Tasks,
+    ...q9Tasks,
+    ...q10Tasks,
+    ...q11Tasks
+    ];
 
   return (
     <ListeningClientView

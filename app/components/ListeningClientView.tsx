@@ -52,6 +52,11 @@ function getTargetQuestionNumber(examTask: number): number {
   if (examTask === 9 || examTask === 10 || examTask === 11 || examTask === 12) return 4;
   if (examTask === 13 || examTask === 14 || examTask === 15 || examTask === 16) return 5;
   if (examTask === 17 || examTask === 18 || examTask === 19 || examTask === 20) return 6;
+  if (examTask === 21 || examTask === 22) return 7;
+  if (examTask === 23 || examTask === 24) return 8;
+  if (examTask === 25 || examTask === 26) return 9;
+  if (examTask === 27 || examTask === 28) return 10;
+  if (examTask === 29 || examTask === 30) return 11;
   return examTask - 1; // 4 -> 3, 5 -> 4 и т.д.
 }
 
@@ -564,7 +569,11 @@ export default function ListeningClientView({
             Задание {activeTask}
           </span>
         </div>
-
+        {contentObj?.instruction && (
+          <p lang="ko" className="text-sm font-semibold text-[#2E2A4F]/60">
+            {contentObj.instruction}
+          </p>
+        )}
         {/* Контент задания */}
         <section className="relative mb-6 w-full space-y-4">
           <p lang="ko" className="text-lg font-bold text-[#2E2A4F]">
@@ -592,111 +601,109 @@ export default function ListeningClientView({
 
         <form onSubmit={handleSubmit} className="space-y-6 relative">
           <section className="relative mb-8">
-  <div
-    className={
-      isSentenceOptions
-        ? "flex w-full flex-col gap-3"
-        : "grid w-full grid-cols-4 gap-2.5 sm:gap-5"
-    }
-  >
-    {taskOptions?.map((opt: string | number, idx: number) => {
-      const optionNumber = String(idx + 1);
-      const optionText = String(opt);
-      const isSelected = selectedOptionIndex === idx;
-      const isCorrect =
-        String(taskAnswer).trim() === optionNumber ||
-        String(taskAnswer).trim() === optionText.trim();
-
-      /* ---------- Sentence options ---------- */
-      if (isSentenceOptions) {
-        let cardStyle =
-          "border-gray-200 bg-white text-[#2E2A4F] sm:hover:border-[#42A5F5] sm:hover:bg-[#F8FAFC] sm:hover:-translate-y-0.5";
-        let badgeStyle = "bg-[#F4F5FB] text-[#2E2A4F]";
-
-        if (isAnswerRevealed) {
-          if (isCorrect) {
-            cardStyle = "border-[#4CAF50] bg-[#E8F5E9] text-[#2E2A4F]";
-            badgeStyle = "bg-[#4CAF50] text-white";
-          } else if (isSelected) {
-            cardStyle = "border-[#E53935] bg-[#FFEBEE] text-[#2E2A4F]";
-            badgeStyle = "bg-[#E53935] text-white";
-          } else {
-            cardStyle = "border-gray-200 bg-white text-[#2E2A4F] opacity-60";
-          }
-        } else if (isSelected) {
-          cardStyle =
-            "border-[#42A5F5] bg-[#E3F2FD]/60 text-[#2E2A4F] shadow-[inset_0_-4px_0_rgba(66,165,245,0.18),0_6px_16px_rgba(66,165,245,0.2)]";
-          badgeStyle = "bg-[#42A5F5] text-white";
-        }
-
-        return (
-          <label
-            key={`${idx}-${optionNumber}`}
-            className={`group relative flex min-h-[60px] w-full cursor-pointer items-center gap-3 rounded-2xl border-2 px-3.5 py-3 text-left shadow-[inset_0_-4px_0_rgba(0,0,0,0.04)] transition-all duration-200 active:scale-[0.98] focus-within:ring-4 focus-within:ring-[#42A5F5]/30 sm:gap-3.5 sm:p-4 ${cardStyle} ${
-              isAnswerRevealed ? "pointer-events-none" : ""
-            }`}
-          >
-            <input
-              type="radio"
-              name="answer"
-              value={optionNumber}
-              checked={isSelected}
-              disabled={isAnswerRevealed || !currentTask}
-              onChange={(e) => handleSelectOption(e.target.value)}
-              className="sr-only"
-            />
-            <span
-              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-black transition-colors ${badgeStyle}`}
+            <div
+              className={
+                isSentenceOptions
+                  ? "flex w-full flex-col gap-3"
+                  : "grid w-full grid-cols-4 gap-2.5 sm:gap-5"
+              }
             >
-              {optionNumber}
-            </span>
-            <span lang="ko" className="min-w-0 break-words text-base font-bold leading-snug">
-              {optionText}
-            </span>
-          </label>
-        );
-      }
+              {taskOptions?.map((opt: string | number, idx: number) => {
+                const optionNumber = String(idx + 1);
+                const optionText = String(opt);
+                const isSelected = selectedOptionIndex === idx;
+                const isCorrect =
+                  String(taskAnswer).trim() === optionNumber ||
+                  String(taskAnswer).trim() === optionText.trim();
 
-      /* ---------- Numeric options (1–4) ---------- */
-      let stateClasses =
-        "border-gray-200 bg-white text-[#2E2A4F] sm:hover:border-[#42A5F5] sm:hover:text-[#42A5F5] sm:hover:bg-[#F8FAFC] sm:hover:-translate-y-1";
+                /* ---------- Sentence options ---------- */
+                if (isSentenceOptions) {
+                  let cardStyle =
+                    "border-gray-200 bg-white text-[#2E2A4F] sm:hover:border-[#42A5F5] sm:hover:bg-[#F8FAFC] sm:hover:-translate-y-0.5";
+                  let badgeStyle = "bg-[#F4F5FB] text-[#2E2A4F]";
 
-      if (isAnswerRevealed) {
-        if (isCorrect) {
-          stateClasses =
-            "border-emerald-500 bg-emerald-500 text-white shadow-[inset_0_-4px_0_rgba(0,0,0,0.12),0_8px_16px_rgba(16,185,129,0.35)]";
-        } else if (isSelected) {
-          stateClasses =
-            "border-rose-500 bg-rose-500 text-white shadow-[inset_0_-4px_0_rgba(0,0,0,0.12),0_8px_16px_rgba(244,63,94,0.35)]";
-        } else {
-          stateClasses = "border-gray-200 bg-white text-[#2E2A4F] opacity-50";
-        }
-      } else if (isSelected) {
-        stateClasses =
-          "border-[#42A5F5] bg-[#42A5F5] text-white shadow-[inset_0_-4px_0_rgba(0,0,0,0.12),0_8px_16px_rgba(66,165,245,0.35)]";
-      }
+                  if (isAnswerRevealed) {
+                    if (isCorrect) {
+                      cardStyle = "border-[#4CAF50] bg-[#E8F5E9] text-[#2E2A4F]";
+                      badgeStyle = "bg-[#4CAF50] text-white";
+                    } else if (isSelected) {
+                      cardStyle = "border-[#E53935] bg-[#FFEBEE] text-[#2E2A4F]";
+                      badgeStyle = "bg-[#E53935] text-white";
+                    } else {
+                      cardStyle = "border-gray-200 bg-white text-[#2E2A4F] opacity-60";
+                    }
+                  } else if (isSelected) {
+                    cardStyle =
+                      "border-[#42A5F5] bg-[#E3F2FD]/60 text-[#2E2A4F] shadow-[inset_0_-4px_0_rgba(66,165,245,0.18),0_6px_16px_rgba(66,165,245,0.2)]";
+                    badgeStyle = "bg-[#42A5F5] text-white";
+                  }
 
-      return (
-        <label
-          key={optionNumber}
-          className={`relative flex h-16 w-full cursor-pointer items-center justify-center rounded-2xl border-2 shadow-[inset_0_-4px_0_rgba(0,0,0,0.04)] transition-all duration-200 active:scale-95 focus-within:ring-4 focus-within:ring-[#42A5F5]/30 sm:h-20 ${stateClasses} ${
-            isAnswerRevealed ? "pointer-events-none" : ""
-          }`}
-        >
-          <input
-            type="radio"
-            name="answer"
-            value={optionNumber}
-            checked={isSelected}
-            disabled={isAnswerRevealed || !currentTask}
-            onChange={(e) => handleSelectOption(e.target.value)}
-            className="sr-only"
-          />
-          <span className="text-2xl font-black sm:text-3xl">{optionText}</span>
-        </label>
-      );
-    })}
-  </div>
+                  return (
+                    <label
+                      key={`${idx}-${optionNumber}`}
+                      className={`group relative flex min-h-[60px] w-full cursor-pointer items-center gap-3 rounded-2xl border-2 px-3.5 py-3 text-left shadow-[inset_0_-4px_0_rgba(0,0,0,0.04)] transition-all duration-200 active:scale-[0.98] focus-within:ring-4 focus-within:ring-[#42A5F5]/30 sm:gap-3.5 sm:p-4 ${cardStyle} ${isAnswerRevealed ? "pointer-events-none" : ""
+                        }`}
+                    >
+                      <input
+                        type="radio"
+                        name="answer"
+                        value={optionNumber}
+                        checked={isSelected}
+                        disabled={isAnswerRevealed || !currentTask}
+                        onChange={(e) => handleSelectOption(e.target.value)}
+                        className="sr-only"
+                      />
+                      <span
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-black transition-colors ${badgeStyle}`}
+                      >
+                        {optionNumber}
+                      </span>
+                      <span lang="ko" className="min-w-0 break-words text-base font-bold leading-snug">
+                        {optionText}
+                      </span>
+                    </label>
+                  );
+                }
+
+                /* ---------- Numeric options (1–4) ---------- */
+                let stateClasses =
+                  "border-gray-200 bg-white text-[#2E2A4F] sm:hover:border-[#42A5F5] sm:hover:text-[#42A5F5] sm:hover:bg-[#F8FAFC] sm:hover:-translate-y-1";
+
+                if (isAnswerRevealed) {
+                  if (isCorrect) {
+                    stateClasses =
+                      "border-emerald-500 bg-emerald-500 text-white shadow-[inset_0_-4px_0_rgba(0,0,0,0.12),0_8px_16px_rgba(16,185,129,0.35)]";
+                  } else if (isSelected) {
+                    stateClasses =
+                      "border-rose-500 bg-rose-500 text-white shadow-[inset_0_-4px_0_rgba(0,0,0,0.12),0_8px_16px_rgba(244,63,94,0.35)]";
+                  } else {
+                    stateClasses = "border-gray-200 bg-white text-[#2E2A4F] opacity-50";
+                  }
+                } else if (isSelected) {
+                  stateClasses =
+                    "border-[#42A5F5] bg-[#42A5F5] text-white shadow-[inset_0_-4px_0_rgba(0,0,0,0.12),0_8px_16px_rgba(66,165,245,0.35)]";
+                }
+
+                return (
+                  <label
+                    key={optionNumber}
+                    className={`relative flex h-16 w-full cursor-pointer items-center justify-center rounded-2xl border-2 shadow-[inset_0_-4px_0_rgba(0,0,0,0.04)] transition-all duration-200 active:scale-95 focus-within:ring-4 focus-within:ring-[#42A5F5]/30 sm:h-20 ${stateClasses} ${isAnswerRevealed ? "pointer-events-none" : ""
+                      }`}
+                  >
+                    <input
+                      type="radio"
+                      name="answer"
+                      value={optionNumber}
+                      checked={isSelected}
+                      disabled={isAnswerRevealed || !currentTask}
+                      onChange={(e) => handleSelectOption(e.target.value)}
+                      className="sr-only"
+                    />
+                    <span className="text-2xl font-black sm:text-3xl">{optionText}</span>
+                  </label>
+                );
+              })}
+            </div>
 
             <button
               type="button"
