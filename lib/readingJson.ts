@@ -24,6 +24,12 @@ function checkQuestion(q: Record<string, unknown>, prefix: string) {
   if (typeof q.question !== "string" || !q.question.trim()) {
     throw new Error(`${prefix}нужно поле "question" (строка).`);
   }
+  if (
+    q.given_sentence !== undefined &&
+    (typeof q.given_sentence !== "string" || !q.given_sentence.trim())
+  ) {
+    throw new Error(`${prefix}"given_sentence" должен быть непустой строкой.`);
+  }
   if (!Array.isArray(q.options) || q.options.length < 2 || q.options.length > 4) {
     throw new Error(`${prefix}"options" должен быть массивом из 2–4 вариантов.`);
   }

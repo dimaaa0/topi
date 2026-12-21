@@ -44,6 +44,7 @@ export type ReadingContent = {
   question?: string;
   passage?: string | string[];
   example?: string; // блок <보기>
+  given_sentence?: string; // предложение, которое нужно вставить (16-й тип)
   options?: Array<string | number>;
   answer?: number | string;
   explanation?: string;

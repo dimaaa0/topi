@@ -9,7 +9,7 @@ import { ReadingRangePicker } from "./reading/ReadingRangePicker";
 import { ReadingNavigator } from "./reading/ReadingNavigator";
 import { ReadingPassage } from "./reading/ReadingPassage";
 import { ReadingOptions } from "./reading/ReadingOptions";
-  
+
 import {
   MIN_TASK,
   MAX_TASK,
@@ -29,7 +29,11 @@ interface Props {
   totalCount: number;
 }
 
-export default function ReadingClientView({ initialData, completedCount, totalCount }: Props) {
+export default function ReadingClientView({
+  initialData,
+  completedCount,
+  totalCount,
+}: Props) {
   const [isHydrated, setIsHydrated] = useState(false);
   const [isRangeSelected, setIsRangeSelected] = useState(false);
   const [startRange, setStartRange] = useState<number>(MIN_TASK);
@@ -37,7 +41,9 @@ export default function ReadingClientView({ initialData, completedCount, totalCo
   const [activeTask, setActiveTask] = useState<number>(MIN_TASK);
   const [loading, setLoading] = useState(false);
   const [solvedCount, setSolvedCount] = useState(completedCount);
-  const [sessionAnswers, setSessionAnswers] = useState<Record<number, SlotState>>({});
+  const [sessionAnswers, setSessionAnswers] = useState<
+    Record<number, SlotState>
+  >({});
   const router = useRouter();
 
   const currentSlot = sessionAnswers[activeTask];
@@ -95,7 +101,14 @@ export default function ReadingClientView({ initialData, completedCount, totalCo
     } catch {
       // storage переполнен / приватный режим
     }
-  }, [isHydrated, isRangeSelected, startRange, endRange, activeTask, sessionAnswers]);
+  }, [
+    isHydrated,
+    isRangeSelected,
+    startRange,
+    endRange,
+    activeTask,
+    sessionAnswers,
+  ]);
 
   const clearSavedSession = () => {
     try {
@@ -110,12 +123,16 @@ export default function ReadingClientView({ initialData, completedCount, totalCo
 
   const updateSlot = (slot: number, patch: Partial<Omit<SlotState, "task">>) =>
     setSessionAnswers((prev) =>
-      prev[slot] ? { ...prev, [slot]: { ...prev[slot], ...patch } } : prev
+      prev[slot] ? { ...prev, [slot]: { ...prev[slot], ...patch } } : prev,
     );
 
   const beginSession = (start: number, end: number) => {
     const first = pickTask(initialData, start, {});
-    setSessionAnswers(first ? { [start]: { task: first, userAnswer: "", isRevealed: false } } : {});
+    setSessionAnswers(
+      first
+        ? { [start]: { task: first, userAnswer: "", isRevealed: false } }
+        : {},
+    );
     setStartRange(start);
     setEndRange(end);
     setActiveTask(start);
@@ -127,7 +144,9 @@ export default function ReadingClientView({ initialData, completedCount, totalCo
     setSessionAnswers((prev) => {
       if (prev[n]) return prev;
       const task = pickTask(initialData, n, prev);
-      return task ? { ...prev, [n]: { task, userAnswer: "", isRevealed: false } } : prev;
+      return task
+        ? { ...prev, [n]: { task, userAnswer: "", isRevealed: false } }
+        : prev;
     });
     setActiveTask(n);
   };
@@ -169,15 +188,23 @@ export default function ReadingClientView({ initialData, completedCount, totalCo
   };
 
   if (!isHydrated) {
-    return <div className="mx-auto max-w-5xl px-5 py-20 text-center text-gray-400">Загрузка...</div>;
+    return (
+      <div className="mx-auto max-w-5xl px-5 py-20 text-center text-gray-400">
+        Загрузка...
+      </div>
+    );
   }
 
   if (isRangeSelected && initialData.length === 0) {
     return (
       <div className="mx-auto max-w-xl px-5 py-20 text-center">
         <div className="space-y-4 rounded-3xl border border-gray-100 bg-white p-8 shadow-sm">
-          <h2 className="text-2xl font-extrabold text-[#2E2A4F]">Поздравляем! 🎉</h2>
-          <p className="text-gray-600">Вы успешно решили все доступные задания по Чтению.</p>
+          <h2 className="text-2xl font-extrabold text-[#2E2A4F]">
+            Поздравляем! 🎉
+          </h2>
+          <p className="text-gray-600">
+            Вы успешно решили все доступные задания по Чтению.
+          </p>
           <div className="text-sm font-bold text-[#7B73D1]">
             Пройдено заданий: {solvedCount} из {totalCount}
           </div>
@@ -204,8 +231,13 @@ export default function ReadingClientView({ initialData, completedCount, totalCo
   const selectedIndex = userAnswer ? Number(userAnswer) - 1 : -1;
   const isUserCorrect = selectedIndex >= 0 && selectedIndex === correctIndex;
 
-  const slots = Array.from({ length: Math.max(0, endRange - startRange + 1) }, (_, i) => startRange + i);
-  const revealedInSession = Object.values(sessionAnswers).filter((a) => a.isRevealed).length;
+  const slots = Array.from(
+    { length: Math.max(0, endRange - startRange + 1) },
+    (_, i) => startRange + i,
+  );
+  const revealedInSession = Object.values(sessionAnswers).filter(
+    (a) => a.isRevealed,
+  ).length;
 
   return (
     <div className="mx-auto max-w-5xl px-5 pb-12 pt-6 sm:px-8">
@@ -213,12 +245,18 @@ export default function ReadingClientView({ initialData, completedCount, totalCo
       <div className="mb-7 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white shadow-[inset_0_-4px_0_rgba(0,0,0,0.05),inset_0_3px_0_rgba(255,255,255,0.7)]">
-            <span lang="ko" className="text-2xl font-extrabold text-[#8C82D9]">읽</span>
+            <span lang="ko" className="text-2xl font-extrabold text-[#8C82D9]">
+              읽
+            </span>
           </div>
-          <h1 className="hidden items-baseline text-3xl font-extrabold leading-tight sm:flex">Чтение</h1>
+          <h1 className="hidden items-baseline text-3xl font-extrabold leading-tight sm:flex">
+            Чтение
+          </h1>
         </div>
         <div className="text-right">
-          <span className="block text-xs font-bold uppercase tracking-wider text-gray-400">Прогресс</span>
+          <span className="block text-xs font-bold uppercase tracking-wider text-gray-400">
+            Прогресс
+          </span>
           <span className="text-sm font-extrabold text-[#7B73D1]">
             {revealedInSession} / {slots.length} решено
           </span>
@@ -229,12 +267,17 @@ export default function ReadingClientView({ initialData, completedCount, totalCo
         slots={slots}
         active={activeTask}
         answers={sessionAnswers}
-        hasData={(n) => initialData.some((t) => getTaskType(t) === getTargetQuestionType(n))}
+        hasData={(n) =>
+          initialData.some((t) => getTaskType(t) === getTargetQuestionType(n))
+        }
         onSelect={selectTask}
       />
 
       <div className="relative overflow-hidden rounded-[28px] bg-white p-5 shadow-[0_12px_32px_rgba(140,130,217,0.14)] sm:p-8">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-[#8C82D9]/10" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-[#8C82D9]/10"
+        />
 
         <div className="relative mb-6 flex flex-wrap items-center justify-between gap-3">
           <span className="rounded-full bg-[#E7E4FA] px-3.5 py-1.5 text-sm font-extrabold text-[#7B73D1]">
@@ -247,6 +290,7 @@ export default function ReadingClientView({ initialData, completedCount, totalCo
             <ReadingPassage
               question={content.question}
               passage={content.passage}
+              givenSentence={content.given_sentence}
               imageUrl={currentTask?.imageUrl}
               alt={`Задание ${activeTask}`}
             />
@@ -261,17 +305,6 @@ export default function ReadingClientView({ initialData, completedCount, totalCo
                   disabled={isAnswerRevealed}
                   onSelect={handleSelectOption}
                 />
-
-                {/* {isAnswerRevealed && (
-                  <>
-                    <p className={`mt-5 text-sm font-extrabold ${isUserCorrect ? "text-[#2E7D32]" : "text-[#E53935]"}`}>
-                      {isUserCorrect
-                        ? "Верно!"
-                        : `Неверно. Правильный ответ: ${correctIndex >= 0 ? correctIndex + 1 : "не указан"}`}
-                    </p>
-                    <ReadingExplanation translation={content.translation} explanation={content.explanation} />
-                  </>
-                )} */}
 
                 <button
                   type="button"
