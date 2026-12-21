@@ -22,7 +22,6 @@ export const READING_RANGES: ReadonlyArray<readonly [number, number, number]> =
     [32, 34, 14],
     [35, 38, 15],
     [39, 41, 16],
-
     [42, 43, 17],
     [44, 45, 18],
     [46, 47, 19],
