@@ -54,6 +54,17 @@ model UserProgress {
   questionNumber8  Int @default(0)
   questionNumber9  Int @default(0)
   questionNumber10 Int @default(0)
+  questionNumber11 Int @default(0)
+  questionNumber12 Int @default(0)
+  questionNumber13 Int @default(0)
+  questionNumber14 Int @default(0)
+  questionNumber15 Int @default(0)
+  questionNumber16 Int @default(0)
+  questionNumber17 Int @default(0)
+  questionNumber18 Int @default(0)
+  questionNumber19 Int @default(0)
+  questionNumber20 Int @default(0)
+
 }
 
 model Account {
