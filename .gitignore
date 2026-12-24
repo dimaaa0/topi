@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+topi-video/node_modules/
+topi-video/out/
+topi-video/.env

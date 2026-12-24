@@ -1,0 +1,32 @@
+{
+ "last-phrase": {
+  "len": 85,
+  "split": 52,
+  "pause": 0.17
+ },
+ "level-3": {
+  "len": 66,
+  "split": 36,
+  "pause": 0.24
+ },
+ "heard-all": {
+  "len": 44,
+  "split": 21,
+  "pause": 0.09
+ },
+ "first-try": {
+  "len": 51,
+  "split": 27,
+  "pause": 0.06
+ },
+ "outro-sub": {
+  "len": 64,
+  "split": 26,
+  "pause": 0.04
+ },
+ "outro-cta": {
+  "len": 49,
+  "split": 22,
+  "pause": 0.14
+ }
+}

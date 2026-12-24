@@ -21,6 +21,17 @@ export async function resetListeningProgress() {
       questionNumber8: 0,
       questionNumber9: 0,
       questionNumber10: 0,
+      questionNumber11: 0,
+      questionNumber12: 0,
+      questionNumber13: 0,
+      questionNumber14: 0,
+      questionNumber15: 0,
+      questionNumber16: 0,
+      questionNumber17: 0,
+      questionNumber18: 0,
+      questionNumber19: 0,
+      questionNumber20: 0,
+
     },
   });
 

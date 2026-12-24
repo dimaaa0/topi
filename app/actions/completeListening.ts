@@ -22,9 +22,8 @@ export async function completeListeningTask(
   const right = String((task?.content as { answer?: unknown } | null)?.answer ?? "").trim();
   const isCorrect = right !== "" && right === String(userAnswer).trim();
 
-  // Обновляем конкретный слот questionNumber1..10 (если он в пределах 1..10)
   const slotData =
-    questionSlot >= 1 && questionSlot <= 10
+    questionSlot >= 1 && questionSlot <= 20
       ? { [`questionNumber${questionSlot}`]: taskNumber }
       : {};
 

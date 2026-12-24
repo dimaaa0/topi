@@ -44,19 +44,30 @@ const MAX_TASK = 50;
 const inputCls =
   "w-full rounded-2xl border-2 border-transparent bg-[#F4F5FB] px-4 py-3 font-semibold text-[#2E2A4F] placeholder:text-[#2E2A4F]/35 transition-colors focus:border-[#42A5F5] focus:bg-white focus:outline-none disabled:opacity-70 disabled:bg-gray-100 disabled:cursor-not-allowed";
 
-// Переводит номер задания в тесте (1..50) в тип задания из БД (content.question_number)
 function getTargetQuestionNumber(examTask: number): number {
-  if (examTask === 1 || examTask === 2) return 1; // 1 и 2 задания — одинаковый формат (тип 1)
-  if (examTask === 3) return 2; // 3 задание — формат типа 2
-  if (examTask === 4 || examTask === 5 || examTask === 6 || examTask === 7 || examTask === 8) return 3;
-  if (examTask === 9 || examTask === 10 || examTask === 11 || examTask === 12) return 4;
-  if (examTask === 13 || examTask === 14 || examTask === 15 || examTask === 16) return 5;
-  if (examTask === 17 || examTask === 18 || examTask === 19 || examTask === 20) return 6;
+  if (examTask === 1 || examTask === 2) return 1;
+  if (examTask === 3) return 2;
+  if (
+    examTask === 4 ||
+    examTask === 5 ||
+    examTask === 6 ||
+    examTask === 7 ||
+    examTask === 8
+  )
+    return 3;
+  if (examTask === 9 || examTask === 10 || examTask === 11 || examTask === 12)
+    return 4;
+  if (examTask === 13 || examTask === 14 || examTask === 15 || examTask === 16)
+    return 5;
+  if (examTask === 17 || examTask === 18 || examTask === 19 || examTask === 20)
+    return 6;
   if (examTask === 21 || examTask === 22) return 7;
   if (examTask === 23 || examTask === 24) return 8;
   if (examTask === 25 || examTask === 26) return 9;
   if (examTask === 27 || examTask === 28) return 10;
   if (examTask === 29 || examTask === 30) return 11;
+  if (examTask === 31 || examTask === 32) return 12;
+  if (examTask === 33 || examTask === 34) return 13;
   return examTask - 1; // 4 -> 3, 5 -> 4 и т.д.
 }
 
@@ -79,7 +90,7 @@ function toSnapshot(t: TaskSnapshot): TaskSnapshot {
 function pickTask(
   tasks: Listening[],
   slot: number,
-  answers: Record<number, SlotState>
+  answers: Record<number, SlotState>,
 ): TaskSnapshot | undefined {
   const type = getTargetQuestionNumber(slot);
   const matching = tasks.filter((t) => getTaskType(t) === type);
@@ -124,14 +135,21 @@ function restoreSession(raw: string, tasks: Listening[]) {
     }
   }
 
-  const active = Math.min(Math.max(Number(saved.activeTask) || start, start), end);
+  const active = Math.min(
+    Math.max(Number(saved.activeTask) || start, start),
+    end,
+  );
   const current = answers[active];
 
   // Нет записи по текущему слоту, либо непроверенное задание исчезло из БД
   // (например, завершено в другой вкладке) — подбираем актуальное.
-  if (!current || (!current.isRevealed && !tasks.some((t) => t.id === current.task.id))) {
+  if (
+    !current ||
+    (!current.isRevealed && !tasks.some((t) => t.id === current.task.id))
+  ) {
     const fresh = pickTask(tasks, active, answers);
-    if (fresh) answers[active] = { task: fresh, userAnswer: "", isRevealed: false };
+    if (fresh)
+      answers[active] = { task: fresh, userAnswer: "", isRevealed: false };
     else delete answers[active];
   }
 
@@ -152,7 +170,9 @@ export default function ListeningClientView({
   const [activeTask, setActiveTask] = useState<number>(MIN_TASK);
   const [loading, setLoading] = useState(false);
   const [solvedCount, setSolvedCount] = useState(completedCount);
-  const [sessionAnswers, setSessionAnswers] = useState<Record<number, SlotState>>({});
+  const [sessionAnswers, setSessionAnswers] = useState<
+    Record<number, SlotState>
+  >({});
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const router = useRouter();
@@ -204,7 +224,7 @@ export default function ListeningClientView({
     } catch {
       try {
         localStorage.removeItem(STORAGE_KEY);
-      } catch { }
+      } catch {}
     } finally {
       setIsHydrated(true);
     }
@@ -230,27 +250,39 @@ export default function ListeningClientView({
     } catch {
       // Переполнение storage или приватный режим — молча игнорируем
     }
-  }, [isHydrated, isRangeSelected, startRange, endRange, activeTask, sessionAnswers]);
+  }, [
+    isHydrated,
+    isRangeSelected,
+    startRange,
+    endRange,
+    activeTask,
+    sessionAnswers,
+  ]);
 
   const clearSavedSession = () => {
     try {
       localStorage.removeItem(STORAGE_KEY);
-    } catch { }
+    } catch {}
     setSessionAnswers({});
     setIsRangeSelected(false);
     setActiveTask(MIN_TASK);
   };
 
-  const updateSlot = (slot: number, patch: Partial<Omit<SlotState, "task">>) => {
+  const updateSlot = (
+    slot: number,
+    patch: Partial<Omit<SlotState, "task">>,
+  ) => {
     setSessionAnswers((prev) =>
-      prev[slot] ? { ...prev, [slot]: { ...prev[slot], ...patch } } : prev
+      prev[slot] ? { ...prev, [slot]: { ...prev[slot], ...patch } } : prev,
     );
   };
 
   const beginSession = (start: number, end: number) => {
     const first = pickTask(initialData, start, {});
     setSessionAnswers(
-      first ? { [start]: { task: first, userAnswer: "", isRevealed: false } } : {}
+      first
+        ? { [start]: { task: first, userAnswer: "", isRevealed: false } }
+        : {},
     );
     setStartRange(start);
     setEndRange(end);
@@ -263,7 +295,9 @@ export default function ListeningClientView({
     setSessionAnswers((prev) => {
       if (prev[n]) return prev;
       const task = pickTask(initialData, n, prev);
-      return task ? { ...prev, [n]: { task, userAnswer: "", isRevealed: false } } : prev;
+      return task
+        ? { ...prev, [n]: { task, userAnswer: "", isRevealed: false } }
+        : prev;
     });
     setActiveTask(n);
   };
@@ -330,8 +364,12 @@ export default function ListeningClientView({
     return (
       <div className="mx-auto max-w-xl px-5 py-20 text-center">
         <div className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 space-y-4">
-          <h2 className="text-2xl font-extrabold text-[#2E2A4F]">Поздравляем! 🎉</h2>
-          <p className="text-gray-600">Вы успешно решили все доступные задания по Аудированию.</p>
+          <h2 className="text-2xl font-extrabold text-[#2E2A4F]">
+            Поздравляем! 🎉
+          </h2>
+          <p className="text-gray-600">
+            Вы успешно решили все доступные задания по Аудированию.
+          </p>
           <div className="text-sm text-blue-600 font-bold">
             Пройдено заданий: {solvedCount} из {totalCount}
           </div>
@@ -363,27 +401,31 @@ export default function ListeningClientView({
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#E3F2FD] text-3xl font-extrabold text-[#42A5F5] mb-4">
               <span lang="ko">듣</span>
             </div>
-            <h2 className="text-2xl font-extrabold text-[#2E2A4F]">Выберите тип задания</h2>
+            <h2 className="text-2xl font-extrabold text-[#2E2A4F]">
+              Выберите тип задания
+            </h2>
           </div>
 
           <div className="flex justify-center gap-6">
             <button
               type="button"
               onClick={() => setTaskType("full")}
-              className={`w-full rounded-2xl py-3.5 font-extrabold transition-all ${taskType === "full"
-                ? "bg-[#42A5F5] text-white shadow-[inset_0_-4px_0_rgba(0,0,0,0.1)]"
-                : "bg-gray-200 text-gray-500 cursor-pointer hover:bg-gray-300"
-                }`}
+              className={`w-full rounded-2xl py-3.5 font-extrabold transition-all ${
+                taskType === "full"
+                  ? "bg-[#42A5F5] text-white shadow-[inset_0_-4px_0_rgba(0,0,0,0.1)]"
+                  : "bg-gray-200 text-gray-500 cursor-pointer hover:bg-gray-300"
+              }`}
             >
               Полный мок
             </button>
             <button
               type="button"
               onClick={() => setTaskType("range")}
-              className={`w-full rounded-2xl py-3.5 font-extrabold transition-all ${taskType === "range"
-                ? "bg-[#42A5F5] text-white shadow-[inset_0_-4px_0_rgba(0,0,0,0.1)]"
-                : "bg-gray-200 text-gray-500 cursor-pointer hover:bg-gray-300"
-                }`}
+              className={`w-full rounded-2xl py-3.5 font-extrabold transition-all ${
+                taskType === "range"
+                  ? "bg-[#42A5F5] text-white shadow-[inset_0_-4px_0_rgba(0,0,0,0.1)]"
+                  : "bg-gray-200 text-gray-500 cursor-pointer hover:bg-gray-300"
+              }`}
             >
               Указать диапазон
             </button>
@@ -422,7 +464,8 @@ export default function ListeningClientView({
 
               {!isRangeValid && (
                 <p className="text-xs font-bold text-[#E53935]">
-                  Укажите целые числа от {MIN_TASK} до {MAX_TASK}, где «от» не больше «до»
+                  Укажите целые числа от {MIN_TASK} до {MAX_TASK}, где «от» не
+                  больше «до»
                 </p>
               )}
 
@@ -460,7 +503,6 @@ export default function ListeningClientView({
 
   // 6. Подготовка данных для основного рендера
 
-
   const taskImage = currentTask?.imageUrl || null;
 
   const contentObj = currentTask?.content as any;
@@ -470,26 +512,31 @@ export default function ListeningClientView({
   const taskAnswer = contentObj?.answer ?? null;
 
   const isSentenceOptions = taskOptions?.some(
-    (opt: unknown) => !["1", "2", "3", "4"].includes(String(opt).trim())
+    (opt: unknown) => !["1", "2", "3", "4"].includes(String(opt).trim()),
   );
 
   const rangeArray = Array.from(
     { length: Math.max(0, endRange - startRange + 1) },
-    (_, i) => startRange + i
+    (_, i) => startRange + i,
   );
-  const revealedInSession = Object.values(sessionAnswers).filter((a) => a.isRevealed).length;
+  const revealedInSession = Object.values(sessionAnswers).filter(
+    (a) => a.isRevealed,
+  ).length;
 
   const normalizedTaskAnswer = String(taskAnswer ?? "").trim();
   const numericUserAnswer = Number(userAnswer);
   const selectedOptionIndex =
     Number.isInteger(numericUserAnswer) &&
-      numericUserAnswer >= 1 &&
-      numericUserAnswer <= taskOptions.length
+    numericUserAnswer >= 1 &&
+    numericUserAnswer <= taskOptions.length
       ? numericUserAnswer - 1
       : taskOptions.findIndex(
-        (option: string | number) => String(option).trim() === userAnswer.trim()
-      );
-  const selectedOptionText = String(taskOptions[selectedOptionIndex] ?? "").trim();
+          (option: string | number) =>
+            String(option).trim() === userAnswer.trim(),
+        );
+  const selectedOptionText = String(
+    taskOptions[selectedOptionIndex] ?? "",
+  ).trim();
   const correctOptionIndex = Number(normalizedTaskAnswer) - 1;
 
   const isUserCorrect =
@@ -536,21 +583,23 @@ export default function ListeningClientView({
           const isSolved = slot?.isRevealed;
           const tabTargetType = getTargetQuestionNumber(n);
           const hasData =
-            Boolean(slot) || initialData.some((t) => getTaskType(t) === tabTargetType);
+            Boolean(slot) ||
+            initialData.some((t) => getTaskType(t) === tabTargetType);
 
           return (
             <button
               key={n}
               type="button"
               onClick={() => selectTask(n)}
-              className={`min-w-[48px] shrink-0 cursor-pointer rounded-[20px] px-3 py-2.5 text-center transition-all ${active
-                ? "bg-[#42A5F5] text-white shadow-[inset_0_-4px_0_rgba(0,0,0,0.1),0_6px_14px_rgba(66,165,245,0.3)]"
-                : isSolved
-                  ? "bg-[#E8F5E9] text-[#2E7D32] hover:bg-[#C8E6C9]"
-                  : hasData
-                    ? "text-[#2E2A4F] hover:bg-[#E3F2FD]"
-                    : "text-gray-300"
-                }`}
+              className={`min-w-[48px] shrink-0 cursor-pointer rounded-[20px] px-3 py-2.5 text-center transition-all ${
+                active
+                  ? "bg-[#42A5F5] text-white shadow-[inset_0_-4px_0_rgba(0,0,0,0.1),0_6px_14px_rgba(66,165,245,0.3)]"
+                  : isSolved
+                    ? "bg-[#E8F5E9] text-[#2E7D32] hover:bg-[#C8E6C9]"
+                    : hasData
+                      ? "text-[#2E2A4F] hover:bg-[#E3F2FD]"
+                      : "text-gray-300"
+              }`}
             >
               <span className="block font-extrabold">{n}</span>
             </button>
@@ -624,13 +673,16 @@ export default function ListeningClientView({
 
                   if (isAnswerRevealed) {
                     if (isCorrect) {
-                      cardStyle = "border-[#4CAF50] bg-[#E8F5E9] text-[#2E2A4F]";
+                      cardStyle =
+                        "border-[#4CAF50] bg-[#E8F5E9] text-[#2E2A4F]";
                       badgeStyle = "bg-[#4CAF50] text-white";
                     } else if (isSelected) {
-                      cardStyle = "border-[#E53935] bg-[#FFEBEE] text-[#2E2A4F]";
+                      cardStyle =
+                        "border-[#E53935] bg-[#FFEBEE] text-[#2E2A4F]";
                       badgeStyle = "bg-[#E53935] text-white";
                     } else {
-                      cardStyle = "border-gray-200 bg-white text-[#2E2A4F] opacity-60";
+                      cardStyle =
+                        "border-gray-200 bg-white text-[#2E2A4F] opacity-60";
                     }
                   } else if (isSelected) {
                     cardStyle =
@@ -641,8 +693,9 @@ export default function ListeningClientView({
                   return (
                     <label
                       key={`${idx}-${optionNumber}`}
-                      className={`group relative flex min-h-[60px] w-full cursor-pointer items-center gap-3 rounded-2xl border-2 px-3.5 py-3 text-left shadow-[inset_0_-4px_0_rgba(0,0,0,0.04)] transition-all duration-200 active:scale-[0.98] focus-within:ring-4 focus-within:ring-[#42A5F5]/30 sm:gap-3.5 sm:p-4 ${cardStyle} ${isAnswerRevealed ? "pointer-events-none" : ""
-                        }`}
+                      className={`group relative flex min-h-[60px] w-full cursor-pointer items-center gap-3 rounded-2xl border-2 px-3.5 py-3 text-left shadow-[inset_0_-4px_0_rgba(0,0,0,0.04)] transition-all duration-200 active:scale-[0.98] focus-within:ring-4 focus-within:ring-[#42A5F5]/30 sm:gap-3.5 sm:p-4 ${cardStyle} ${
+                        isAnswerRevealed ? "pointer-events-none" : ""
+                      }`}
                     >
                       <input
                         type="radio"
@@ -658,7 +711,10 @@ export default function ListeningClientView({
                       >
                         {optionNumber}
                       </span>
-                      <span lang="ko" className="min-w-0 break-words text-base font-bold leading-snug">
+                      <span
+                        lang="ko"
+                        className="min-w-0 break-words text-base font-bold leading-snug"
+                      >
                         {optionText}
                       </span>
                     </label>
@@ -677,7 +733,8 @@ export default function ListeningClientView({
                     stateClasses =
                       "border-rose-500 bg-rose-500 text-white shadow-[inset_0_-4px_0_rgba(0,0,0,0.12),0_8px_16px_rgba(244,63,94,0.35)]";
                   } else {
-                    stateClasses = "border-gray-200 bg-white text-[#2E2A4F] opacity-50";
+                    stateClasses =
+                      "border-gray-200 bg-white text-[#2E2A4F] opacity-50";
                   }
                 } else if (isSelected) {
                   stateClasses =
@@ -687,8 +744,9 @@ export default function ListeningClientView({
                 return (
                   <label
                     key={optionNumber}
-                    className={`relative flex h-16 w-full cursor-pointer items-center justify-center rounded-2xl border-2 shadow-[inset_0_-4px_0_rgba(0,0,0,0.04)] transition-all duration-200 active:scale-95 focus-within:ring-4 focus-within:ring-[#42A5F5]/30 sm:h-20 ${stateClasses} ${isAnswerRevealed ? "pointer-events-none" : ""
-                      }`}
+                    className={`relative flex h-16 w-full cursor-pointer items-center justify-center rounded-2xl border-2 shadow-[inset_0_-4px_0_rgba(0,0,0,0.04)] transition-all duration-200 active:scale-95 focus-within:ring-4 focus-within:ring-[#42A5F5]/30 sm:h-20 ${stateClasses} ${
+                      isAnswerRevealed ? "pointer-events-none" : ""
+                    }`}
                   >
                     <input
                       type="radio"
@@ -699,7 +757,9 @@ export default function ListeningClientView({
                       onChange={(e) => handleSelectOption(e.target.value)}
                       className="sr-only"
                     />
-                    <span className="text-2xl font-black sm:text-3xl">{optionText}</span>
+                    <span className="text-2xl font-black sm:text-3xl">
+                      {optionText}
+                    </span>
                   </label>
                 );
               })}
@@ -717,7 +777,6 @@ export default function ListeningClientView({
             {/* Блок правильного ответа и скрипта */}
             {isAnswerRevealed && (
               <div className="mt-6 space-y-4 animate-in fade-in slide-in-from-top-4">
-
                 {taskScript && (
                   <div className="rounded-2xl bg-[#F4F5FB] p-4">
                     <div className="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-[#42A5F5]">
