@@ -3,10 +3,11 @@ import { AbsoluteFill, Audio, CalculateMetadataFunction, Sequence, interpolate, 
 import { Backdrop } from "./Intro";
 
 const C = { lav: "#7B73D1", coral: "#FF8A80", ink: "#2E2A4F", bg: "#F4F5FB", green: "#2FB57E" };
-const START = 30; // аудио стартует через 1 сек
+const START = 30 * 5; // аудио стартует через 1 сек
 const THINK = 5 * 30; // время на ответ
 const REVEAL = 2 * 30; // показ правильного ответа
 const TAIL = 2 * 30; // пауза после повтора
+
 
 export type ListeningProps = {
   id: string; audio: string; requirement: string; options: string[];
@@ -91,7 +92,7 @@ export const Listening: React.FC<ListeningProps> = ({ audio, requirement, option
         })}
 
         <div style={{ height: replay ? 0 : 130, textAlign: "center", fontSize: 100, lineHeight: "130px", color: C.coral }}>
-          {f >= end && f < end + THINK ? left : ""}
+          {f < START ? Math.ceil((START - f) / 30) : f >= end && f < end + THINK ? left : ""}
         </div>
       </AbsoluteFill>
     </AbsoluteFill>

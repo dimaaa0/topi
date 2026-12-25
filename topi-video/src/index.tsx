@@ -12,15 +12,62 @@ const HOOKS = [
 
 import { Listening, listeningMeta } from "./Listening";
 import TASKS from "./tasks.json";
+import { Full, fullMeta } from "./Full";
 
 registerRoot(() => (
   <>
     {HOOKS.map(({ id, ...text }) => (
-      <Composition key={id} id={id} component={Intro} durationInFrames={introTiming(id).duration} fps={30} width={1080} height={1920} defaultProps={{ id, ...text }} />
+      <Composition
+        key={id}
+        id={id}
+        component={Intro}
+        durationInFrames={introTiming(id).duration}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={{ id, ...text }}
+      />
     ))}
     {TASKS.map((task) => (
-      <Composition key={task.id} id={task.id} component={Listening} calculateMetadata={listeningMeta} durationInFrames={300} fps={30} width={1080} height={1920} defaultProps={{ ...task, audioFrames: 0 }} />
+      <Composition
+        key={task.id}
+        id={task.id}
+        component={Listening}
+        calculateMetadata={listeningMeta}
+        durationInFrames={300}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={{ ...task, audioFrames: 0 }}
+      />
     ))}
-    <Composition id="Listening" component={Listening} calculateMetadata={listeningMeta} durationInFrames={300} fps={30} width={1080} height={1920} defaultProps={{ ...TASKS[0], audioFrames: 0 }} />
+    <Composition
+      id="Listening"
+      component={Listening}
+      calculateMetadata={listeningMeta}
+      durationInFrames={300}
+      fps={30}
+      width={1080}
+      height={1920}
+      defaultProps={{ ...TASKS[0], audioFrames: 0 }}
+    />
+    <Composition
+      id="Full"
+      component={Full}
+      calculateMetadata={fullMeta}
+      width={1080}
+      height={1920}
+      fps={30}
+      durationInFrames={300}
+      defaultProps={{
+        id: "demo",
+        audio: "tasks/task-1.mp3",
+        requirement: "",
+        options: [],
+        answer: null,
+        audioFrames: 0,
+        intro: { id: "level-3", top: "Потянешь 3급", accent: "на слух?" },
+      }}
+    />
   </>
 ));
