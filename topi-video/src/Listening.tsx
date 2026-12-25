@@ -3,10 +3,12 @@ import { AbsoluteFill, Audio, CalculateMetadataFunction, Sequence, interpolate, 
 import { Backdrop } from "./Intro";
 
 const C = { lav: "#7B73D1", coral: "#FF8A80", ink: "#2E2A4F", bg: "#F4F5FB", green: "#2FB57E" };
-const START = 30 * 5; // аудио стартует через 1 сек
+const START = 30 * 5; // аудио стартует через 5 сек
 const THINK = 5 * 30; // время на ответ
 const REVEAL = 2 * 30; // показ правильного ответа
 const TAIL = 2 * 30; // пауза после повтора
+const TICK_VOLUME = 0.25; // щелчок отсчёта
+const SPEED = 0.95; // скорость диалога
 
 
 export type ListeningProps = {
@@ -14,7 +16,6 @@ export type ListeningProps = {
   answer: number | null; // 0–3, или null — не показывать ответ
   audioFrames: number;
   transcript?: string; // текст аудио, реплики через \n
-  translation?: string;
 };
 
 // Длина ролика берётся из самого mp3
@@ -25,7 +26,7 @@ export const listeningMeta: CalculateMetadataFunction<ListeningProps> = async ({
     a.onerror = () => reject(new Error(`Не найден файл public/${props.audio}`));
     a.src = staticFile(props.audio);
   });
-  const audioFrames = Math.ceil(seconds * 30);
+  const audioFrames = Math.ceil((seconds * 30) / SPEED);
   return {
     durationInFrames:
       START + audioFrames + THINK + (props.answer === null ? 0 : REVEAL) +
@@ -37,7 +38,18 @@ export const listeningMeta: CalculateMetadataFunction<ListeningProps> = async ({
 // Чем длиннее текст, тем мельче шрифт
 const size = (text: string, big: number) => (text.length > 45 ? big * 0.75 : text.length > 26 ? big * 0.87 : big);
 
-export const Listening: React.FC<ListeningProps> = ({ audio, requirement, options, answer, audioFrames, transcript, translation }) => {
+// По щелчку на каждую секунду отсчёта
+const Ticks: React.FC<{ from: number; frames: number }> = ({ from, frames }) => (
+  <>
+    {Array.from({ length: frames / 30 }, (_, i) => (
+      <Sequence key={i} from={from + i * 30} layout="none">
+        <Audio src={staticFile("audio/pop.wav")} volume={TICK_VOLUME} />
+      </Sequence>
+    ))}
+  </>
+);
+
+export const Listening: React.FC<ListeningProps> = ({ audio, requirement, options, answer, audioFrames, transcript }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const end = START + audioFrames;
@@ -53,9 +65,11 @@ export const Listening: React.FC<ListeningProps> = ({ audio, requirement, option
   return (
     <AbsoluteFill style={{ fontFamily: "Nunito, 'Noto Sans KR'", fontWeight: 800, color: C.ink, wordBreak: "keep-all" }}>
       <Backdrop base={C.bg} dot="rgba(140,130,217,.25)" glyph="rgba(140,130,217,.12)" />
-      <Sequence from={START} layout="none"><Audio src={staticFile(audio)} /></Sequence>
+      <Sequence from={START} layout="none"><Audio src={staticFile(audio)} playbackRate={SPEED} /></Sequence>
       <Sequence from={0} layout="none"><Audio src={staticFile("audio/whoosh.wav")} volume={0.5} /></Sequence>
-      {transcript && <Sequence from={replayAt} layout="none"><Audio src={staticFile(audio)} /></Sequence>}
+      <Ticks from={0} frames={START} />
+      <Ticks from={end} frames={THINK} />
+      {transcript && <Sequence from={replayAt} layout="none"><Audio src={staticFile(audio)} playbackRate={SPEED} /></Sequence>}
       {answer !== null && <Sequence from={end + THINK} layout="none"><Audio src={staticFile("audio/sparkle.wav")} volume={0.7} /></Sequence>}
 
       <AbsoluteFill style={{ padding: "130px 70px 260px", justifyContent: "center", gap: 40 }}>
@@ -76,7 +90,6 @@ export const Listening: React.FC<ListeningProps> = ({ audio, requirement, option
         {replay && (
           <div style={{ background: "white", borderRadius: 48, padding: "44px 50px", textAlign: "center", whiteSpace: "pre-line", boxShadow: "0 20px 50px rgba(46,42,79,.12)", transform: `scale(${pop(replayAt)})` }}>
             <div style={{ fontSize: size(transcript!, 62), lineHeight: 1.45 }}>{transcript}</div>
-            {translation && <div style={{ marginTop: 26, fontSize: size(translation, 42), lineHeight: 1.35, color: C.lav }}>{translation}</div>}
           </div>
         )}
 

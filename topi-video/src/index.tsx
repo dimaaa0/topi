@@ -5,7 +5,7 @@ import { Intro, Outro, introTiming, outroTiming } from "./Intro";
 // Новая фраза = новая строка здесь
 const HOOKS = [
   { id: "last-phrase", top: "90% валятся", accent: "на последней фразе" },
-  { id: "level-3", top: "Проверка: потянешь", accent: "3 гып на слух?" },
+  { id: "level-3", top: "Проверка: потянешь", accent: "4급 на слух?" },
   { id: "heard-all", top: "Всё услышал,", accent: "а ответ мимо?" },
   { id: "first-try", top: "Поймёшь диалог", accent: "с первого раза?" },
 ];
