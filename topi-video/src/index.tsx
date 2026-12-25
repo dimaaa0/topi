@@ -21,6 +21,6 @@ registerRoot(() => (
     {TASKS.map((task) => (
       <Composition key={task.id} id={task.id} component={Listening} calculateMetadata={listeningMeta} durationInFrames={300} fps={30} width={1080} height={1920} defaultProps={{ ...task, audioFrames: 0 }} />
     ))}
-    <Composition id="outro" component={Outro} durationInFrames={outroTiming().duration} fps={30} width={1080} height={1920} defaultProps={{ mascot: true }} />
+    <Composition id="Listening" component={Listening} calculateMetadata={listeningMeta} durationInFrames={300} fps={30} width={1080} height={1920} defaultProps={{ ...TASKS[0], audioFrames: 0 }} />
   </>
 ));
