@@ -1,23 +1,33 @@
-# Озвучка (Supertonic 3) и эффекты (синтез). Запуск из корня проекта:
+# Озвучка (Supertonic 3) и эффекты (синтез). Запуск из папки topi-video:
 #   pip install "sherpa-onnx==2.0.4" soundfile numpy
 #   python scripts/make_audio.py <папка sherpa-onnx-supertonic-3-tts-int8-2026-05-11>
 import sys, json, numpy as np, soundfile as sf, sherpa_onnx as so
 d = sys.argv[1]
 VOICE = 3  # 0-4 выше (женские), 5-9 ниже (мужские)
+SPEED = 1.15  # чуть бодрее для Reels/Shorts (было 1.05)
 tts = so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(supertonic=so.OfflineTtsSupertonicModelConfig(
     f"{d}/duration_predictor.int8.onnx", f"{d}/text_encoder.int8.onnx", f"{d}/vector_estimator.int8.onnx",
     f"{d}/vocoder.int8.onnx", f"{d}/tts.json", f"{d}/unicode_indexer.bin", f"{d}/voice.bin"))))
 LINES = {
   "last-phrase": "Девяносто процентов валятся... на последней фразе!",
-  "level-3": "Проверка: потянешь... третий гып на слух?",
   "heard-all": "Всё услышал... а ответ мимо?",
   "first-try": "Поймёшь диалог... с первого раза?",
-  "outro-sub": "Топи. Подготовка к топик два, шаг за шагом.",
+  "trap-word": "Одно слово... меняет весь ответ!",
+  "no-subtitles": "Без субтитров!... Угадаешь ответ?",
+  "dont-rush": "Не спеши!... Тут есть ловушка!",
+  "korea-speed": "Как в Корее... вытянешь диалог?",
+  "only-topik": "Только десять процентов берут это... с первого раза!",
+  "real-level": "Экспресс-тест!... Проверь свой слух!",
+  "level-3": "Проверка, потянешь... третий гып на слух?",
+  "level-4": "Проверка, потянешь... четвёртый гып на слух?",
+  "level-5": "Проверка, потянешь... пятый гып на слух?",
+  "level-6": "Проверка, потянешь... шестой гып на слух?",
+  "outro-sub": "Топи! Подготовка к топик два, шаг за шагом.",
   "outro-cta": "Какой ответ? Пиши в комментариях!",
 }
 dur = {}
 for k, text in LINES.items():
-    g = so.GenerationConfig(); g.sid = VOICE; g.num_steps = 16; g.speed = 1.05; g.extra = {"lang": "ru"}
+    g = so.GenerationConfig(); g.sid = VOICE; g.num_steps = 16; g.speed = SPEED; g.extra = {"lang": "ru"}
     a = tts.generate(text, g)
     x = np.array(a.samples); r = a.sample_rate
     i = np.where(np.abs(x) > 0.01)[0]
@@ -32,7 +42,8 @@ for k, text in LINES.items():
         run = run + 1 if q and 0.2*len(quiet) < j < 0.8*len(quiet) else 0
         if run > best[0]: best = (run, j + 1)
     dur[k] = {"len": int(np.ceil(len(x)/r*30)), "split": int(best[1]*0.3), "pause": best[0]/100}
-json.dump(dur, open("src/voice.json", "w"), indent=1)
+with open("src/voice.json", "w", encoding="utf-8") as f:
+    json.dump(dur, f, indent=1)
 
 R = 44100; rng = np.random.default_rng(1)
 t = lambda s: np.arange(int(R*s))/R

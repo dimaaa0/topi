@@ -1,32 +1,77 @@
 {
  "last-phrase": {
-  "len": 85,
-  "split": 52,
-  "pause": 0.17
- },
- "level-3": {
-  "len": 66,
-  "split": 36,
-  "pause": 0.24
+  "len": 76,
+  "split": 30,
+  "pause": 0.08
  },
  "heard-all": {
-  "len": 44,
-  "split": 21,
-  "pause": 0.09
+  "len": 41,
+  "split": 32,
+  "pause": 0.08
  },
  "first-try": {
   "len": 51,
   "split": 27,
   "pause": 0.06
  },
- "outro-sub": {
+ "trap-word": {
+  "len": 52,
+  "split": 30,
+  "pause": 0.03
+ },
+ "no-subtitles": {
+  "len": 50,
+  "split": 21,
+  "pause": 0.05
+ },
+ "dont-rush": {
+  "len": 50,
+  "split": 22,
+  "pause": 0.2
+ },
+ "korea-speed": {
+  "len": 42,
+  "split": 22,
+  "pause": 0.01
+ },
+ "only-topik": {
+  "len": 79,
+  "split": 52,
+  "pause": 0.06
+ },
+ "real-level": {
+  "len": 60,
+  "split": 33,
+  "pause": 0.28
+ },
+ "level-3": {
+  "len": 63,
+  "split": 31,
+  "pause": 0.14
+ },
+ "level-4": {
   "len": 64,
-  "split": 26,
+  "split": 39,
   "pause": 0.04
  },
+ "level-5": {
+  "len": 57,
+  "split": 29,
+  "pause": 0.15
+ },
+ "level-6": {
+  "len": 55,
+  "split": 32,
+  "pause": 0.04
+ },
+ "outro-sub": {
+  "len": 66,
+  "split": 28,
+  "pause": 0.05
+ },
  "outro-cta": {
-  "len": 49,
-  "split": 22,
+  "len": 45,
+  "split": 18,
   "pause": 0.14
  }
 }

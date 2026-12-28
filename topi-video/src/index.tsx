@@ -1,14 +1,7 @@
 import React from "react";
 import { Composition, registerRoot } from "remotion";
 import { Intro, Outro, introTiming, outroTiming } from "./Intro";
-
-// Новая фраза = новая строка здесь
-const HOOKS = [
-  { id: "last-phrase", top: "90% валятся", accent: "на последней фразе" },
-  { id: "level-3", top: "Проверка: потянешь", accent: "4급 на слух?" },
-  { id: "heard-all", top: "Всё услышал,", accent: "а ответ мимо?" },
-  { id: "first-try", top: "Поймёшь диалог", accent: "с первого раза?" },
-];
+import HOOKS from "./hooks.json";
 
 import { Listening, listeningMeta } from "./Listening";
 import TASKS from "./tasks.json";
@@ -66,7 +59,7 @@ registerRoot(() => (
         options: [],
         answer: null,
         audioFrames: 0,
-        intro: { id: "level-3", top: "Потянешь 3급", accent: "на слух?" },
+        intro: { id: "level-3", top: "Проверка: потянешь", accent: "3급 на слух?" },
       }}
     />
   </>
