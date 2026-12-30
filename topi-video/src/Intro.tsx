@@ -4,12 +4,12 @@ import voice from "./voice.json";
 import "@fontsource/nunito/cyrillic-800.css";
 import "@fontsource/nunito/latin-800.css";
 import "@fontsource/noto-sans-kr/korean-800.css";
-
+ 
 const C = { lav: "#8C82D9", lavDeep: "#7B73D1", coral: "#FF8A80", peach: "#FFAB91", ink: "#2E2A4F", bg: "#F4F5FB", mint: "#C9FFEB" };
 const STAR = "M12 1c.8 5.6 3.4 9.2 11 11-7.6 1.8-10.2 5.4-11 11-.8-5.6-3.4-9.2-11-11C8.6 10.2 11.2 6.6 12 1z";
-
+ 
 export type IntroProps = { id: string; top: string; accent: string };
-
+ 
 // Тайминги подстраиваются под озвучку (кадры при 30 fps)
 const v = (k: string) => (voice as Record<string, { len: number; split: number }>)[k];
 export const introTiming = (id: string) => ({
@@ -21,20 +21,20 @@ export const outroTiming = () => {
   const cta = Math.max(48, sub + v("outro-sub").len + 5);
   return { sub, cta, duration: Math.max(135, cta + v("outro-cta").len + 20) };
 };
-
+ 
 const Sound: React.FC<{ name: string; at: number; volume?: number }> = ({ name, at, volume = 1 }) => (
   <Sequence from={at} layout="none">
     <Audio src={staticFile(`audio/${name}.wav`)} volume={volume} />
   </Sequence>
 );
-
+ 
 const usePop = (delay: number) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   return spring({ frame: frame - delay, fps, config: { damping: 11, stiffness: 170 } });
 };
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
-
+ 
 // Точки, мягкие пятна и всплывающие слоги
 export const Backdrop: React.FC<{ base: string; dot: string; glyph: string }> = ({ base, dot, glyph }) => {
   const f = useCurrentFrame();
@@ -50,7 +50,7 @@ export const Backdrop: React.FC<{ base: string; dot: string; glyph: string }> = 
     </AbsoluteFill>
   );
 };
-
+ 
 const Burst: React.FC<{ at: number; y: number }> = ({ at, y }) => {
   const f = useCurrentFrame() - at;
   if (f < 0 || f > 30) return null;
@@ -71,7 +71,7 @@ const Burst: React.FC<{ at: number; y: number }> = ({ at, y }) => {
     </>
   );
 };
-
+ 
 // Слова влетают по одному
 const Words: React.FC<{ text: string; delay: number }> = ({ text, delay }) => {
   const f = useCurrentFrame();
@@ -85,7 +85,7 @@ const Words: React.FC<{ text: string; delay: number }> = ({ text, delay }) => {
     </div>
   );
 };
-
+ 
 export const Intro: React.FC<IntroProps> = ({ id, top, accent }) => {
   const { pop, duration } = introTiming(id);
   const f = useCurrentFrame();
@@ -105,13 +105,14 @@ export const Intro: React.FC<IntroProps> = ({ id, top, accent }) => {
         <div style={{ fontSize: 130, lineHeight: 1.15, color: C.ink, textShadow: "0 12px 0 rgba(140,130,217,.25)" }}><Words text={top} delay={0} /></div>
         <div style={{ marginTop: 70, padding: "40px 50px 56px", borderRadius: 64, background: C.coral, fontSize: 124, lineHeight: 1.15, boxShadow: "inset 0 -18px 0 rgba(0,0,0,.1), 0 40px 70px rgba(46,42,79,.3)", transform: `scale(${b}) rotate(${-3 + Math.sin(f / 8) * 1.2}deg)` }}>{accent}</div>
       </AbsoluteFill>
+      <div style={{ position: "absolute", top: 130, left: "50%", transform: "translateX(-50%)", whiteSpace: "nowrap", background: C.lavDeep, borderRadius: 60, padding: "18px 56px", fontSize: 64, fontWeight: 800 }}>TOPIK 2</div>
       <Burst at={pop + 2} y={1050} />
       <AbsoluteFill style={{ background: "white", opacity: flash }} />
       <AbsoluteFill style={{ background: C.coral, transform: `translateY(${wipe}px)` }} />
     </AbsoluteFill>
   );
 };
-
+ 
 export const Outro: React.FC<{ mascot: boolean }> = ({ mascot }) => {
   const f = useCurrentFrame();
   const logo = usePop(10);
@@ -141,3 +142,4 @@ export const Outro: React.FC<{ mascot: boolean }> = ({ mascot }) => {
     </AbsoluteFill>
   );
 };
+ 

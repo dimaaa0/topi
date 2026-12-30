@@ -26,6 +26,16 @@ function pickIntro(level, forcedId) {
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
+const getImageExt = (contentType, url) => {
+  const type = (contentType ?? "").toLowerCase();
+  if (type.includes("png")) return "png";
+  if (type.includes("webp")) return "webp";
+  if (type.includes("gif")) return "gif";
+  if (type.includes("jpeg") || type.includes("jpg")) return "jpg";
+  const match = new URL(url).pathname.match(/\.(png|jpe?g|webp|gif)$/i);
+  return match ? match[1].toLowerCase().replace("jpeg", "jpg") : "png";
+};
+
 const number = Number(process.argv[2]);
 const forcedIntro = process.argv[3];
 if (!Number.isInteger(number)) throw new Error("Укажи номер задания");
@@ -34,11 +44,21 @@ const { task, questionNumber } = await getListening(number);
 await prisma.$disconnect();
 
 const c = task.content;
-if (!c.options) throw new Error("В задании нет вариантов");
+const imageUrl =
+  task.imageUrl ||
+  (typeof c.imageId === "string" && /^https?:\/\//i.test(c.imageId) ? c.imageId : null);
+const options = Array.isArray(c.options) && c.options.length > 0
+  ? c.options.map(String)
+  : imageUrl
+    ? ["1", "2", "3", "4"]
+    : null;
+if (!options) throw new Error("В задании нет вариантов");
 
 const id = `listening-${number}`;
 const audio = `topi-video/public/audio/${id}.mp3`;
 const props = `topi-video/${id}.json`;
+let imageFile = null;
+let imageProp = undefined;
 
 try {
   const res = await fetch(task.audioUrl);
@@ -46,15 +66,26 @@ try {
   await mkdir("topi-video/public/audio", { recursive: true });
   await writeFile(audio, Buffer.from(await res.arrayBuffer()));
 
+  if (imageUrl) {
+    const imgRes = await fetch(imageUrl);
+    if (!imgRes.ok) throw new Error("Не удалось скачать картинку");
+    const ext = getImageExt(imgRes.headers.get("content-type"), imageUrl);
+    imageFile = `topi-video/public/images/${id}.${ext}`;
+    imageProp = `images/${id}.${ext}`;
+    await mkdir("topi-video/public/images", { recursive: true });
+    await writeFile(imageFile, Buffer.from(await imgRes.arrayBuffer()));
+  }
+
   const level = getLevel(questionNumber);
   const intro = pickIntro(level, forcedIntro);
-  console.log(`Интро: ${intro.id} — "${intro.top}" / "${intro.accent}"`);
+  console.log(`Интро: ${intro.id} — "${intro.top}" / "${intro.accent}"${imageProp ? " (с картинкой)" : ""}`);
 
   await writeFile(props, JSON.stringify({
     id,
     audio: `audio/${id}.mp3`,
+    ...(imageProp ? { image: imageProp } : {}),
     requirement: c.question,
-    options: c.options.map(String),
+    options,
     answer: Number(c.answer) - 1,
     audioFrames: 0,
     transcript: c.script.map((l) => l.slice(1).trim()).join("\n"),
@@ -68,5 +99,6 @@ try {
   });
 } finally {
   await rm(audio, { force: true });
+  if (imageFile) await rm(imageFile, { force: true });
   await rm(props, { force: true });
 }
